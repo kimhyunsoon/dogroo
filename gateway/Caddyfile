@@ -72,3 +72,21 @@
 		reverse_proxy doquiz-frontend:80
 	}
 }
+
+# 기본값 문법: caddy.env에 DONOTE_DOMAIN이 아직 없어도(donote 셋업 전) 다른 사이트가 깨지지 않게
+{$DONOTE_DOMAIN:donote.sudosoon.org} {
+	encode gzip
+
+	handle /deploy/hook {
+		rewrite * /deploy/donote
+		reverse_proxy host.docker.internal:9099
+	}
+
+	handle /api/* {
+		reverse_proxy donote-backend:4446
+	}
+
+	handle {
+		reverse_proxy donote-frontend:80
+	}
+}

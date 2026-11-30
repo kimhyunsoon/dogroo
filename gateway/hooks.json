@@ -66,5 +66,22 @@
         "parameter": { "source": "header", "name": "X-Deploy-Key" }
       }
     }
+  },
+  {
+    "id": "donote",
+    "execute-command": "/root/workspace/donote/deploy/deploy.sh",
+    "command-working-directory": "/root/workspace/donote/deploy",
+    "include-command-output-in-response": false,
+    "response-message": "queued",
+    "pass-arguments-to-command": [
+      { "source": "payload", "name": "targets" }
+    ],
+    "trigger-rule": {
+      "match": {
+        "type": "value",
+        "value": "{{ getenv "DEPLOY_KEY_DONOTE" | js }}",
+        "parameter": { "source": "header", "name": "X-Deploy-Key" }
+      }
+    }
   }
 ]
