@@ -1,9 +1,11 @@
 # 공용 게이트웨이 - 도메인은 /etc/gateway/caddy.env
 # 앱 컨테이너는 반드시 container_name(전역 유일)으로 참조한다.
 # 서비스명(backend 등)은 두 프로젝트가 겹쳐 네트워크 alias가 라운드로빈되기 때문.
+# /api 의 본문 한도는 앱의 업로드 한도보다 조금 크게 둔다.
 
 {$DOGROO_DOMAIN} {
 	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
 
 	handle /deploy/hook {
 		# 기존 웹훅 URL(/deploy/hook)을 유지하면서 앱별 훅 id로 분기
@@ -12,6 +14,9 @@
 	}
 
 	handle /api/* {
+		request_body {
+			max_size 22MiB
+		}
 		reverse_proxy dogroo-backend:4746
 	}
 
@@ -22,6 +27,7 @@
 
 {$DONOTI_DOMAIN} {
 	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
 
 	handle /deploy/hook {
 		rewrite * /deploy/donoti
@@ -29,6 +35,9 @@
 	}
 
 	handle /api/* {
+		request_body {
+			max_size 2MiB
+		}
 		reverse_proxy donoti-backend:4646
 	}
 
@@ -40,6 +49,7 @@
 # 기본값 문법: caddy.env에 DOCOOK_DOMAIN이 아직 없어도(docook 셋업 전) 다른 사이트가 깨지지 않게
 {$DOCOOK_DOMAIN:docook.sudosoon.org} {
 	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
 
 	handle /deploy/hook {
 		rewrite * /deploy/docook
@@ -47,6 +57,9 @@
 	}
 
 	handle /api/* {
+		request_body {
+			max_size 42MiB
+		}
 		reverse_proxy docook-backend:4346
 	}
 
@@ -58,6 +71,7 @@
 # 기본값 문법: caddy.env에 DOQUIZ_DOMAIN이 아직 없어도(doquiz 셋업 전) 다른 사이트가 깨지지 않게
 {$DOQUIZ_DOMAIN:doquiz.sudosoon.org} {
 	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
 
 	handle /deploy/hook {
 		rewrite * /deploy/doquiz
@@ -65,6 +79,9 @@
 	}
 
 	handle /api/* {
+		request_body {
+			max_size 2MiB
+		}
 		reverse_proxy doquiz-backend:4546
 	}
 
@@ -76,6 +93,7 @@
 # 기본값 문법: caddy.env에 DONOTE_DOMAIN이 아직 없어도(donote 셋업 전) 다른 사이트가 깨지지 않게
 {$DONOTE_DOMAIN:donote.sudosoon.org} {
 	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
 
 	handle /deploy/hook {
 		rewrite * /deploy/donote
@@ -83,6 +101,9 @@
 	}
 
 	handle /api/* {
+		request_body {
+			max_size 22MiB
+		}
 		reverse_proxy donote-backend:4446
 	}
 

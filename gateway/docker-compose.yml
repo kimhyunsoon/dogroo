@@ -15,7 +15,8 @@ services:
     env_file:
       - /etc/gateway/caddy.env          # DOGROO_DOMAIN, DONOTI_DOMAIN, DOCOOK_DOMAIN
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # 폴더째 물려야 git 이 파일을 새로 써도 reload 가 새 내용을 읽는다
+      - ./caddy:/etc/caddy:ro
       - caddy-data:/data
       - caddy-config:/config
     extra_hosts:

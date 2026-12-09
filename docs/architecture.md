@@ -35,7 +35,7 @@ groo/  (GitHub 개인 리포, main 단일 브랜치)
 │   └── deploy.sh          # git 최신화 + 바뀐 서비스만 빌드·재기동 + 게이트웨이 재적용 (4개 앱 공용 잠금)
 ├── gateway/               # 공용 게이트웨이 (앱 중립 - dogroo·donoti·docook·doquiz 공용, gateway/README.md 참고)
 │   ├── docker-compose.yml # caddy 단독 (80/443, HTTPS 자동 인증서)
-│   ├── Caddyfile          # 도메인별 라우팅 (컨테이너명 참조)
+│   ├── caddy/Caddyfile    # 도메인별 라우팅 (컨테이너명 참조)
 │   ├── hooks.json         # 배포 웹훅 정의 (dogroo·donoti·docook·doquiz 훅 4개)
 │   ├── webhook.service    # 웹훅 systemd 유닛
 │   ├── cf-ddns.sh         # Cloudflare A 레코드 IP 갱신 (크론, 앱 도메인 전부)
