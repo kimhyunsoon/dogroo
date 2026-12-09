@@ -7,7 +7,7 @@ use crate::core::multipart::{self, Limits};
 use crate::core::{dates, session};
 use crate::params;
 
-const LIMITS: Limits = Limits {
+pub const LIMITS: Limits = Limits {
     file_size: 20 * 1024 * 1024,
     files: None,
 };

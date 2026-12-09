@@ -34,7 +34,8 @@ fn build_routes() -> Routes {
             serde_json::json!({ "ok": true }),
         ))
     });
-    r.enable_multipart();
+    // 사진 하나와 multipart 머리에 여유를 둔다
+    r.enable_multipart(routes::photos::LIMITS.file_size + 1024 * 1024);
     routes::auth::register(&mut r);
     routes::plants::register(&mut r);
     routes::logs::register(&mut r);
