@@ -9,7 +9,8 @@ services:
     container_name: dogroo-backend
     restart: unless-stopped
     env_file:
-      - /etc/dogroo/backend.env
+      - path: /etc/dogroo/backend.env
+        required: false
     environment:
       DATA_DIR: /data
     volumes:
