@@ -9,6 +9,9 @@ services:
     image: caddy:2-alpine
     container_name: gateway-caddy
     restart: unless-stopped
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 256
     ports:
       - "80:80"
       - "443:443"
