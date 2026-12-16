@@ -26,11 +26,18 @@ export function monthDay(s: string, withWeekday = false): string {
 export const weekdayName = (i: number): string => WEEKDAYS[i] ?? '';
 export const fmt = (n: number): string => n.toLocaleString('ko-KR');
 
-// 12월에는 올해, 1월에는 지난해 리캡을 띠로 보인다
+// 리캡을 연 해는 기기마다 기억해 띠를 다시 보이지 않는다
+const SEEN_KEY = 'groo:recap-seen';
+
+export function markRecapSeen(year: number): void {
+  localStorage.setItem(SEEN_KEY, String(year));
+}
+
+// 12월에는 올해, 1월에는 지난해 리캡을 띠로 보인다(이 기기에서 아직 열지 않았을 때만)
 export function bannerYear(now = new Date()): number | null {
-  if (now.getMonth() === 11) return now.getFullYear();
-  if (now.getMonth() === 0) return now.getFullYear() - 1;
-  return null;
+  const year = now.getMonth() === 11 ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
+  if (year === null || localStorage.getItem(SEEN_KEY) === String(year)) return null;
+  return year;
 }
 
 // 설정의 다시 보기: 12월이면 올해, 그 밖에는 지난해
