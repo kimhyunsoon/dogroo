@@ -10,6 +10,8 @@ dogroo(두그루)는 내 서버에 설치해서 쓰는 식물 관리 앱입니�
 - 회원가입 없이 운영자가 만든 계정으로만 씁니다.
 - 기록과 사진은 내 서버에만 저장됩니다.
 
+이 문서는 [donote 로 쓴 페이지](https://donote.sudosoon.org/#/s/8OPfhmABSfAyCogdYghBnOOq2BoUb6tZ/p_3w1ftgyj)로도 볼 수 있습니다.
+
 ## 💧 오늘 할 일
 
 - 오늘 물줄 화분과 분갈이할 화분을 종류별로 묶어 보여 줍니다.
