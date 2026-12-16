@@ -1,7 +1,9 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { state } from 'lit/decorators.js';
+import { parseHash } from '../router.js';
 
-// 한 해 리캡의 넘김 틀: 오른쪽을 누르면 다음, 왼쪽은 이전, 누르고 있으면 멈춘다
+// 한 해 리캡의 넘김 틀: 오른쪽을 누르면 다음, 왼쪽은 이전, 누르고 있으면 멈춘다.
+// 카드마다 주소(#/recap?year=&s=)를 두어 뒤로 스와이프하면 이전 카드로 간다
 export interface Slide {
   bg: string;
   fg: string;
@@ -14,6 +16,7 @@ export interface Slide {
 }
 
 const DURATION = 6500;
+const HOME = '#/today';
 const HOLD_MS = 180;
 const WEEKDAYS = '일월화수목금토';
 
@@ -26,18 +29,11 @@ export function monthDay(s: string, withWeekday = false): string {
 export const weekdayName = (i: number): string => WEEKDAYS[i] ?? '';
 export const fmt = (n: number): string => n.toLocaleString('ko-KR');
 
-// 리캡을 연 해는 기기마다 기억해 띠를 다시 보이지 않는다
-const SEEN_KEY = 'groo:recap-seen';
-
-export function markRecapSeen(year: number): void {
-  localStorage.setItem(SEEN_KEY, String(year));
-}
-
-// 12월에는 올해, 1월에는 지난해 리캡을 띠로 보인다(이 기기에서 아직 열지 않았을 때만)
+// 12월에는 올해, 1월에는 지난해 리캡을 띠로 보인다
 export function bannerYear(now = new Date()): number | null {
-  const year = now.getMonth() === 11 ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
-  if (year === null || localStorage.getItem(SEEN_KEY) === String(year)) return null;
-  return year;
+  if (now.getMonth() === 11) return now.getFullYear();
+  if (now.getMonth() === 0) return now.getFullYear() - 1;
+  return null;
 }
 
 // 설정의 다시 보기: 12월이면 올해, 그 밖에는 지난해
@@ -105,9 +101,6 @@ export const storyStyles = css`
   .on .pop { animation: pop 0.8s cubic-bezier(0.2, 1.4, 0.3, 1) forwards; animation-delay: calc(var(--d, 0) * 90ms + 200ms); }
   @keyframes pop { to { opacity: 1; transform: none; } }
   .paused * { animation-play-state: paused !important; }
-  @media (prefers-reduced-motion: reduce) {
-    .in, .pop { opacity: 1; transform: none; animation: none !important; }
-  }
 
   .kicker { font-size: 17px; font-weight: 700; line-height: 1.4; opacity: 0.9; margin: 0; text-wrap: balance; }
   .huge { font-size: clamp(72px, 26vw, 132px); font-weight: 900; line-height: 0.9; letter-spacing: -0.04em; margin: 0; }
@@ -132,7 +125,6 @@ export const storyStyles = css`
   .chart .top-bar i { background: var(--hl); }
   .chart small { font-size: 11px; font-weight: 700; opacity: 0.7; }
   @keyframes grow { from { height: 0; } to { height: var(--h); } }
-  @media (prefers-reduced-motion: reduce) { .chart i { animation: none !important; height: var(--h); } }
 
   .ph { background: color-mix(in srgb, var(--fg) 15%, transparent) center / cover no-repeat; }
   .ph.empty { display: flex; align-items: center; justify-content: center; }
@@ -178,23 +170,39 @@ export abstract class RecapStory extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     addEventListener('keydown', this.onKey);
+    addEventListener('hashchange', this.onHash);
   }
 
   disconnectedCallback(): void {
     removeEventListener('keydown', this.onKey);
+    removeEventListener('hashchange', this.onHash);
     cancelAnimationFrame(this.raf);
     super.disconnectedCallback();
   }
 
-  // 데이터가 오면 처음부터 다시 튼다
-  protected restart(): void {
-    this.go(0);
+  // 주소의 카드 번호(없으면 첫 카드)
+  private slideInHash(): number | null {
+    const { path, params } = parseHash(location.hash);
+    if (path !== '#/recap') return null;
+    return Number(params.get('s')) || 0;
   }
 
-  protected close(): void {
-    if (history.length > 1) history.back();
-    else location.hash = '#/today';
+  // 데이터가 오면 주소의 카드부터 튼다
+  protected restart(): void {
+    this.show(this.slideInHash() ?? 0);
   }
+
+  // 리캡에 들어오기 전 화면으로 (카드마다 쌓인 기록을 한 번에 건너뛴다)
+  protected close(): void {
+    const steps = this.index + 1;
+    if (history.length > steps) history.go(-steps);
+    else location.hash = HOME;
+  }
+
+  private onHash = (): void => {
+    const n = this.slideInHash();
+    if (n !== null && n !== this.index) this.show(n);
+  };
 
   private onKey = (e: KeyboardEvent): void => {
     if (e.key === 'ArrowRight') this.go(this.index + 1);
@@ -202,11 +210,23 @@ export abstract class RecapStory extends LitElement {
     if (e.key === 'Escape') this.close();
   };
 
+  // 다음 카드는 새 주소로 쌓고, 이전 카드는 뒤로 가기와 같은 길로 간다
   private go(n: number): void {
+    const list = this.slides();
+    if (n < 0 || n >= list.length || n === this.index) return;
+    if (n === this.index - 1 && history.length > 1) {
+      history.back();
+      return;
+    }
+    const { params } = parseHash(location.hash);
+    params.set('s', String(n));
+    location.hash = `#/recap?${params.toString()}`;
+  }
+
+  private show(n: number): void {
     const list = this.slides();
     if (list.length === 0) return;
     const i = Math.max(0, Math.min(n, list.length - 1));
-    if (n >= list.length) return;
     this.index = i;
     const s = list[i]!;
     this.left = s.last ? Infinity : (s.duration ?? DURATION);
@@ -256,10 +276,8 @@ export abstract class RecapStory extends LitElement {
   }
 
   private countUp(root: Element): void {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
       const to = Number(el.dataset.count);
-      if (reduce) { el.textContent = fmt(to); return; }
       el.textContent = '0';
       window.setTimeout(() => {
         const start = performance.now();
@@ -301,6 +319,7 @@ export abstract class RecapStory extends LitElement {
   }
 
   protected replay(): void {
-    this.go(0);
+    if (this.index > 0 && history.length > this.index) history.go(-this.index);
+    else this.show(0);
   }
 }

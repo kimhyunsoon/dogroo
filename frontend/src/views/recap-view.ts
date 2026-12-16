@@ -1,7 +1,7 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { api } from '../api.js';
-import { RecapStory, bars, fmt, markRecapSeen, monthDay, storyStyles, weekdayName, type Slide } from '../recap/story.js';
+import { RecapStory, bars, fmt, monthDay, storyStyles, weekdayName, type Slide } from '../recap/story.js';
 
 // 리캡 끝의 '페이지 보기' 가 여는 donote 페이지. 비어 있으면 버튼을 숨긴다
 const PAGE_URL = 'https://donote.sudosoon.org/#/s/8OPfhmABSfAyCogdYghBnOOq2BoUb6tZ/p_v4hv5vga';
@@ -73,7 +73,6 @@ export class RecapView extends RecapStory {
       .names span { font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
       .gone .ph { filter: grayscale(1) contrast(0.9); opacity: 0.75; }
       .blob { border-radius: 50%; background: var(--hl); opacity: 0.9; }
-      @media (prefers-reduced-motion: reduce) { .sprout path { stroke-dashoffset: 0; } .pollen, .drop { display: none; } }
     `,
   ];
 
@@ -91,7 +90,6 @@ export class RecapView extends RecapStory {
     try {
       this.data = await api<Recap>(`/api/recap/${this.year}`);
       this.built = this.build(this.data);
-      if (this.built.length > 0) markRecapSeen(this.year);
       this.restart();
     } catch {
       this.failed = true;
