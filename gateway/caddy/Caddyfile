@@ -25,27 +25,6 @@
 	}
 }
 
-{$DONOTI_DOMAIN} {
-	encode gzip
-	header Strict-Transport-Security "max-age=31536000"
-
-	handle /deploy/hook {
-		rewrite * /deploy/donoti
-		reverse_proxy host.docker.internal:9099
-	}
-
-	handle /api/* {
-		request_body {
-			max_size 2MiB
-		}
-		reverse_proxy donoti-backend:4646
-	}
-
-	handle {
-		reverse_proxy donoti-frontend:80
-	}
-}
-
 # 기본값 문법: caddy.env에 DOCOOK_DOMAIN이 아직 없어도(docook 셋업 전) 다른 사이트가 깨지지 않게
 {$DOCOOK_DOMAIN:docook.sudosoon.org} {
 	encode gzip
@@ -65,28 +44,6 @@
 
 	handle {
 		reverse_proxy docook-frontend:80
-	}
-}
-
-# 기본값 문법: caddy.env에 DOQUIZ_DOMAIN이 아직 없어도(doquiz 셋업 전) 다른 사이트가 깨지지 않게
-{$DOQUIZ_DOMAIN:doquiz.sudosoon.org} {
-	encode gzip
-	header Strict-Transport-Security "max-age=31536000"
-
-	handle /deploy/hook {
-		rewrite * /deploy/doquiz
-		reverse_proxy host.docker.internal:9099
-	}
-
-	handle /api/* {
-		request_body {
-			max_size 2MiB
-		}
-		reverse_proxy doquiz-backend:4546
-	}
-
-	handle {
-		reverse_proxy doquiz-frontend:80
 	}
 }
 
