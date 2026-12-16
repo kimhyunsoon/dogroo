@@ -1,7 +1,7 @@
 name: gateway
 
 # 공용 리버스 프록시 게이트웨이 - 80/443을 단독 점유하고
-# dogroo/docook/donote 컨테이너로 도메인별 라우팅한다.
+# 앱 컨테이너로 도메인별 라우팅한다(사이트 목록은 caddy/Caddyfile).
 # 네트워크 `gateway`는 서버에서 수동 생성: docker network create gateway
 # (compose 소유가 아니어서 down 시 삭제 시도로 다른 프로젝트가 깨지는 일이 없다)
 services:

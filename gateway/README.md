@@ -5,18 +5,31 @@
 ```
 인터넷 ── Cloudflare DNS ── iptime 공유기(80/443 포워딩)
   [gateway-caddy] ─ HTTPS 자동 인증서 (도메인별 라우팅)
-    ├ dogroo.sudosoon.org  /api/* → dogroo-backend:4746, /* → dogroo-frontend:80
-    ├ docook.sudosoon.org  /api/* → docook-backend:4346, /* → docook-frontend:80
-    ├ donote.sudosoon.org  /api/* → donote-backend:4446, /* → donote-frontend:80
+    ├ <앱>.sudosoon.org  /api/* → <앱>-backend:<포트>, /* → <앱>-frontend:80
     └ */deploy/hook → host:9099 (systemd webhook → 각 리포 deploy/deploy.sh)
 ```
+
+지금 운영 중인 앱의 목록은 이 문서에 적지 않는다. `caddy/Caddyfile` 의 사이트 블록과 `hooks.json` 의 훅이 정본이다.
 
 ## 규칙
 
 - 앱 compose는 caddy를 갖지 않는다. `container_name`을 `<앱>-backend`/`<앱>-frontend`로 고정하고 external 네트워크 `gateway`에 참여한다 (서비스명은 앱끼리 겹쳐 alias가 섞이므로 Caddyfile은 컨테이너명만 참조).
 - 네트워크 `gateway`는 서버에서 수동 생성(`docker network create gateway`) - compose 소유가 아니라 `down`에 휘말리지 않는다.
-- docook, donote는 셋업이 각 리포의 `docs/server-setup.sh`에 있다 (사이트 블록은 `{$DONOTE_DOMAIN:donote.sudosoon.org}` 같은 기본값 문법이라 caddy.env 추가 전에도 안전).
-- 앱 추가 시: Caddyfile에 사이트 블록, hooks.json에 훅, caddy.env에 도메인, cf-ddns.sh의 `RECORD_NAMES`에 레코드 추가 후 push (+ `systemctl restart webhook`, caddy.env 변경 시 `docker compose up -d --force-recreate caddy`).
+- 사이트 블록은 `{$<앱>_DOMAIN:<앱>.sudosoon.org}` 같은 기본값 문법을 써서 caddy.env 에 도메인을 넣기 전에도 다른 사이트가 깨지지 않게 한다.
+
+## 앱 추가와 삭제
+
+앱을 더하거나 뺄 때 고칠 곳은 아래뿐이다. 빼는 앱은 같은 곳에서 지운다.
+
+| 위치 | 할 일 |
+|---|---|
+| `caddy/Caddyfile` | 사이트 블록 |
+| `hooks.json` | 훅 (id 는 앱 이름, `DEPLOY_KEY_<앱>` 참조) |
+| `cf-ddns.sh` | `RECORD_NAMES` 의 도메인 |
+| 서버 `/etc/gateway/caddy.env` | `<앱>_DOMAIN` |
+| 서버 `/etc/gateway/deploy.env` | `DEPLOY_KEY_<앱>` (앱 리포의 GitHub Secrets `DEPLOY_KEY` 와 같은 값) |
+
+리포 쪽을 push 한 뒤 서버에서 `systemctl restart webhook`, caddy.env 를 바꿨으면 `docker compose up -d --force-recreate caddy` 를 한다. 앱을 뺄 때는 그 앱의 compose 를 `down` 하고, Cloudflare 의 A 레코드는 손으로 지운다.
 
 ## 배포 반영
 
@@ -32,23 +45,24 @@ systemctl daemon-reload && systemctl restart webhook
 | 경로 | 내용 |
 |---|---|
 | `/root/workspace/dogroo/gateway` | 이 폴더 |
-| `/etc/gateway/caddy.env` | `DOGROO_DOMAIN`, `DONOTI_DOMAIN`, `DOCOOK_DOMAIN`, `DOQUIZ_DOMAIN`, `DONOTE_DOMAIN` |
-| `/etc/gateway/deploy.env` | `DEPLOY_KEY_DOGROO`, `DEPLOY_KEY_DONOTI`, `DEPLOY_KEY_DOCOOK`, `DEPLOY_KEY_DOQUIZ`, `DEPLOY_KEY_DONOTE` (webhook systemd가 로드) |
+| `/etc/gateway/caddy.env` | `<앱>_DOMAIN` (앱마다 한 줄) |
+| `/etc/gateway/deploy.env` | `DEPLOY_KEY_<앱>` (앱마다 한 줄, webhook systemd가 로드) |
 | `/etc/gateway/cf.env` | `CF_TOKEN` (Edit zone DNS 권한) |
 | `/etc/cron.d/cf-ddns` | 10분마다 `cf-ddns.sh` (유동 IP 대응) |
+| `/usr/local/bin/webhook` | adnanh/webhook 실행 파일 (2.8.2) |
 
-## 최초 전환 / 재설치
+env 파일은 root 소유 600 으로 둔다.
 
-dogroo 단독 구성(자체 caddy)에서 gateway 구성으로의 전환 절차 전체가 `server-setup.sh`에 코드화되어 있다 (재실행 안전):
+## 새 서버에 설치
 
-```bash
-sudo -i
-bash /root/workspace/dogroo/gateway/server-setup.sh
-```
+Rocky Linux 9 + Docker(compose 플러그인) 기준, root 로:
 
-전제: dogroo main에 "gateway 폴더 + 자체 caddy 제거" 커밋이 push되어 있어야 한다. 컷오버(6단계) 동안 수십 초 다운타임이 있고, 인증서는 새 볼륨에 재발급된다(수 초). 재발급 대신 기존 인증서를 옮기려면 컷오버 전에:
+1. dogroo 리포를 `/root/workspace/dogroo` 에 클론하고 `docker network create gateway`
+2. 위 표의 env 파일 셋을 만든다 (앱 도메인, 배포 키, Cloudflare 토큰)
+3. `bash /root/workspace/dogroo/gateway/cf-ddns.sh` 로 레코드를 맞추고, `/etc/cron.d/cf-ddns` 에 `*/10 * * * * root bash /root/workspace/dogroo/gateway/cf-ddns.sh >/dev/null 2>&1`
+4. webhook 실행 파일을 `/usr/local/bin/webhook` 에 두고 `webhook.service` 를 `/etc/systemd/system/` 에 복사, `systemctl daemon-reload && systemctl enable --now webhook`
+5. 앱들을 각 리포 안내대로 띄운 뒤 `cd /root/workspace/dogroo/gateway && docker compose up -d`
+6. iptime - 서버 내부 IP 고정 + 포트포워딩 80→80, 443→443 (TCP)
+7. 확인 - `docker logs gateway-caddy | grep -i cert`(인증서), 앱 접속, push 배포 테스트
 
-```bash
-docker volume create gateway_caddy-data
-docker run --rm -v dogroo_caddy-data:/from -v gateway_caddy-data:/to alpine cp -a /from/. /to/
-```
+서버를 옮길 때는 인증서 볼륨 `gateway_caddy-data` 를 그대로 옮기면 재발급을 피한다.

@@ -3,7 +3,7 @@
 ## 리포 구조
 
 ```
-groo/  (GitHub 개인 리포, main 단일 브랜치)
+dogroo/  (GitHub 개인 리포, main 단일 브랜치)
 ├── assets/                # 마크·아이콘 SVG 원본 + generate-mark.py (아이콘 생성기, docs/icon-guide.md)
 ├── docs/data/             # groo 백업 원본 (git 제외, 로컬 보존)
 ├── backend/               # Rust (axum + rusqlite) API 서버 (독립 cargo 크레이트, rust-toolchain.toml 로 버전 고정)
@@ -16,7 +16,7 @@ groo/  (GitHub 개인 리포, main 단일 브랜치)
 │   │   ├── plants_query.rs  # 목록·상세 계산 (D-day, 추천 주기: 종 × 화분 크기 × 계절)
 │   │   ├── notify.rs      # 물주기 푸시 스케줄러 (Web Push)
 │   │   ├── seed.rs        # groo 백업 임포트 (원장 기반 멱등)
-│   │   ├── core/          # 4개 앱(dogroo·donoti·docook·doquiz) 공통 사본 - 세션 쿠키·SQLite·JSON·multipart·정적 파일·web-push (고칠 때 네 곳을 같이)
+│   │   ├── core/          # do 시리즈 앱들의 공통 사본 - 세션 쿠키·SQLite·JSON·multipart·정적 파일·web-push (고칠 때 모든 앱에서 같이)
 │   │   └── routes/        # auth · plants · logs · photos · species · push · settings · files(사진 파일 서빙)
 │   ├── seed/              # 백업 CSV + 사진 (초기화 시 자동 임포트)
 │   ├── dev.sh             # 로컬 backend 실행 (cargo run, cargo-watch 있으면 자동 재시작)
@@ -32,14 +32,13 @@ groo/  (GitHub 개인 리포, main 단일 브랜치)
 │   └── Caddyfile          # 컨테이너 내부용 (SPA fallback)
 ├── deploy/                # 서버 배포 구성 (프록시·웹훅·DDNS는 gateway/ 소관)
 │   ├── docker-compose.yml # backend + frontend (external 네트워크 gateway 참여)
-│   └── deploy.sh          # git 최신화 + 바뀐 서비스만 빌드·재기동 + 게이트웨이 재적용 (4개 앱 공용 잠금)
-├── gateway/               # 공용 게이트웨이 (앱 중립 - dogroo·donoti·docook·doquiz 공용, gateway/README.md 참고)
+│   └── deploy.sh          # git 최신화 + 바뀐 서비스만 빌드·재기동 + 게이트웨이 재적용 (do 시리즈 앱 공용 잠금)
+├── gateway/               # do 시리즈 공용 게이트웨이 (앱 중립, 앱 목록은 Caddyfile 과 hooks.json, gateway/README.md 참고)
 │   ├── docker-compose.yml # caddy 단독 (80/443, HTTPS 자동 인증서)
 │   ├── caddy/Caddyfile    # 도메인별 라우팅 (컨테이너명 참조)
-│   ├── hooks.json         # 배포 웹훅 정의 (dogroo·donoti·docook·doquiz 훅 4개)
+│   ├── hooks.json         # 배포 웹훅 정의 (앱마다 훅 하나)
 │   ├── webhook.service    # 웹훅 systemd 유닛
-│   ├── cf-ddns.sh         # Cloudflare A 레코드 IP 갱신 (크론, 앱 도메인 전부)
-│   └── server-setup.sh    # 게이트웨이 전환 + donoti 셋업 (재실행 안전)
+│   └── cf-ddns.sh         # Cloudflare A 레코드 IP 갱신 (크론, 앱 도메인 전부)
 ├── .github/workflows/deploy.yml
 └── dev.sh                 # 로컬 개발 (backend :4746 + frontend :4747, 하나가 죽거나 Ctrl+C 면 전부 종료)
 ```
@@ -54,7 +53,7 @@ push (main)
   → gateway caddy가 /deploy/hook → /deploy/dogroo 로 rewrite 후 host-gateway(호스트 9099)로 프록시
   → webhook (adnanh/webhook, systemd, gateway/ 소관)
       X-Deploy-Key 헤더 검증 → 즉시 응답 → 이 리포의 deploy/deploy.sh 실행
-  → deploy.sh  (4개 앱 공용 잠금 /tmp/do-series-deploy.lock - 서버 빌드는 한 번에 하나씩)
+  → deploy.sh  (do 시리즈 앱 공용 잠금 /tmp/do-series-deploy.lock - 서버 빌드는 한 번에 하나씩)
       git fetch + reset --hard FETCH_HEAD
       서비스(backend·frontend)마다 마지막 성공 커밋(/var/lib/do-deploy/dogroo/) 이후 경로가 바뀌었거나
       컨테이너가 없으면 그 서비스만 docker compose up -d --build (실패하면 기록이 안 남아 다음 배포에서 다시)
@@ -67,9 +66,9 @@ push (main)
 | 위치 | 키 | 비고 |
 |---|---|---|
 | GitHub Secrets | `DEPLOY_KEY` (고정 난수), `DEPLOY_URL` | Actions → 웹훅 인증 |
-| 서버 `/etc/gateway/deploy.env` | `DEPLOY_KEY_DOGROO` | webhook systemd EnvironmentFile (gateway 소관) |
-| 서버 `/etc/dogroo/backend.env` | `INITIAL_USERNAME/PASSWORD` | 최초 계정. 세션 시크릿·VAPID 키쌍은 최초 기동 시 자동 생성되어 데이터 디렉토리에 보관 |
-| 서버 `/etc/gateway/caddy.env` | `DOGROO_DOMAIN`, `DONOTI_DOMAIN`, `DOCOOK_DOMAIN`, `DOQUIZ_DOMAIN` | gateway Caddyfile 사이트 주소 |
+| 서버 `/etc/gateway/deploy.env` | `DEPLOY_KEY_<앱>` (dogroo 는 `DEPLOY_KEY_DOGROO`) | webhook systemd EnvironmentFile (gateway 소관) |
+| 서버 `/etc/dogroo/backend.env` (선택) | `INITIAL_USERNAME/PASSWORD` | 최초 계정을 만들 때만 필요. 세션 시크릿·VAPID 키쌍은 최초 기동 시 자동 생성되어 데이터 디렉토리에 보관 |
+| 서버 `/etc/gateway/caddy.env` | `<앱>_DOMAIN` (dogroo 는 `DOGROO_DOMAIN`) | gateway Caddyfile 사이트 주소 |
 | 서버 `/etc/gateway/cf.env` | `CF_TOKEN` | Cloudflare DNS 갱신용 (gateway/cf-ddns.sh) |
 
 ## 런타임 토폴로지
@@ -96,15 +95,12 @@ push (main)
 
 ## 서버 셋업
 
-서버(CentOS 7) 세팅은 두 스크립트로 처리한다 (둘 다 root 실행, 재실행 안전):
+서버는 Rocky Linux 9 + Docker(compose 플러그인)다. 새 서버에 dogroo 를 올릴 때 할 일 (모두 root):
 
-```sh
-bash /root/workspace/dogroo/docs/server-setup.sh   # OS·docker·클론·시크릿·앱 기동
-bash /root/workspace/dogroo/gateway/server-setup.sh  # 게이트웨이·웹훅·DDNS 전환
-```
-
-스크립트 밖에서 할 일:
-
-1. GitHub Secrets - `DEPLOY_KEY`(= `/etc/gateway/deploy.env`의 `DEPLOY_KEY_DOGROO`), `DEPLOY_URL`(`https://dogroo.sudosoon.org/deploy/hook`)
-2. iptime - 서버 내부 IP 고정 + 포트포워딩 80→80, 443→443 (TCP)
-3. 확인 - `docker logs gateway-caddy | grep -i cert`(인증서), 접속·로그인, push 배포 테스트(`tail -f /var/log/dogroo-deploy.log`)
+1. 리포를 `/root/workspace/dogroo` 에 클론 (GitHub Deploy Key, 읽기 전용), 데이터 폴더 `/root/workspace/dogroo-data` 생성
+2. 공용 네트워크 `docker network create gateway` (처음 한 번)
+3. 최초 계정이 필요하면 `/etc/dogroo/backend.env` 에 `INITIAL_USERNAME`, `INITIAL_PASSWORD` (chmod 600)
+4. 앱 기동 `cd /root/workspace/dogroo/deploy && docker compose up -d --build`
+5. 게이트웨이, 웹훅, DDNS 는 [gateway/README.md](../gateway/README.md) 의 "앱 추가와 삭제"대로 dogroo 를 등록
+6. GitHub Secrets - `DEPLOY_KEY`(= `/etc/gateway/deploy.env`의 `DEPLOY_KEY_DOGROO`), `DEPLOY_URL`(`https://dogroo.sudosoon.org/deploy/hook`)
+7. 확인 - 접속·로그인, push 배포 테스트(`tail -f /var/log/dogroo-deploy.log`)

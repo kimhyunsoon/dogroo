@@ -1,4 +1,4 @@
-# 실행 이미지는 node:22-slim 과 같은 Debian 12(glibc) 기반 - 서버 구커널(CentOS 7)에서 동작 확인된 조합
+# 실행 이미지는 node:22-slim 과 같은 Debian 12(glibc) 기반
 # 데이터 폴더가 root 소유라 distroless 의 root 변형(:nonroot 아님)을 쓴다
 FROM rust:1.99.1-slim-bookworm AS chef
 RUN cargo install cargo-chef --version 0.1.78 --locked

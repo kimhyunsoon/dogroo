@@ -19,13 +19,12 @@ declare -A PATHS=(
 
 # 실행 중 git reset으로 스크립트 자신이 갱신되어도 안전하도록 전체를 함수로 감싼다
 main() {
-  # 4개 앱(dogroo·donoti·docook·doquiz) 공용 잠금 - 서버 빌드가 동시에 돌지 않게 앞선 배포를 기다린다
+  # do 시리즈 앱 공용 잠금 - 서버 빌드가 동시에 돌지 않게 앞선 배포를 기다린다
   exec 9>/tmp/do-series-deploy.lock
   flock 9
 
   echo "[$(date '+%F %T')] 배포 시작: ${1:-}"
   cd "$REPO_DIR"
-  # git 1.8 호환 (FETCH_HEAD 기준으로 최신화)
   git fetch origin main
   git reset --hard FETCH_HEAD
   local head; head=$(git rev-parse HEAD)
