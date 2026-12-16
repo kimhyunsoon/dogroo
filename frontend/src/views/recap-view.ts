@@ -122,7 +122,7 @@ export class RecapView extends RecapStory {
       </div>` });
 
     out.push({ bg: C.lime, fg: C.ink, hl: C.forest, body: html`
-      <p class="kicker in" style="--d:0">올해 화분에 물을 준 횟수</p>
+      <p class="kicker in" style="--d:0">${R.year}년에 화분에 물을 준 횟수</p>
       <p class="huge in" style="--d:1"><span data-count=${R.total} data-delay="350"></span><span class="unit">번</span></p>
       <p class="mid in" style="--d:3">물 준 날 <b>${R.days}일</b>,<br>화분 ${R.plants}개에게.</p>` });
 
@@ -174,7 +174,7 @@ export class RecapView extends RecapStory {
     const thirsty = R.topPlant[0];
     if (thirsty) {
       out.push({ bg: C.lime, fg: C.ink, hl: C.forest, body: html`
-        <p class="kicker in" style="--d:0">올해 가장 목마른 화분</p>
+        <p class="kicker in" style="--d:0">${R.year}년에 가장 목마른 화분</p>
         <div class="ph circle pop" style="--d:1;${photo(thirsty.photo)}"></div>
         <p class="big in center" style="--d:3">${thirsty.name}</p>
         <p class="mid in center" style="--d:4"><span data-count=${thirsty.count} data-delay="700"></span>번 물을 마셨어요.</p>` });
@@ -192,7 +192,7 @@ export class RecapView extends RecapStory {
 
     if (R.new.length > 0) {
       out.push({ bg: C.pink, fg: '#3a1424', hl: '#7a1f45', body: html`
-        <p class="kicker in" style="--d:0">올해 새로 온 식구</p>
+        <p class="kicker in" style="--d:0">${R.year}년에 새로 온 식구</p>
         <p class="huge in" style="--d:1">${R.new.length}<span class="unit">개</span></p>
         <div class="grid">${R.new.map((p, k) => tile(p.photo, 'pop', k + 2))}</div>
         <div class="names">${R.new.map((p, k) => html`<span class="in" style="--d:${k + 4}">${p.name}</span>`)}</div>` });
