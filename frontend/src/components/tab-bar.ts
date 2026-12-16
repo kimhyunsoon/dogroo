@@ -21,7 +21,7 @@ export class TabBar extends LitElement {
         left: max(16px, env(safe-area-inset-left));
         right: max(16px, env(safe-area-inset-right));
         bottom: max(12px, env(safe-area-inset-bottom));
-        max-width: 480px;
+        max-width: 300px;
         margin: 0 auto;
         z-index: 50;
         display: flex;
@@ -49,6 +49,17 @@ export class TabBar extends LitElement {
   ];
 
   @property() active = '';
+
+  // 탭바가 있는 동안 토스트가 그 위에 뜨게 문서 뿌리에 알린다 (index.html 의 html.dock)
+  connectedCallback(): void {
+    super.connectedCallback();
+    document.documentElement.classList.add('dock');
+  }
+
+  disconnectedCallback(): void {
+    document.documentElement.classList.remove('dock');
+    super.disconnectedCallback();
+  }
 
   render(): TemplateResult {
     return html`

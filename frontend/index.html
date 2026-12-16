@@ -85,10 +85,11 @@
       /* iOS 설치 앱은 상태바가 투명할 때 문서 높이를 상태바만큼 줄여 아래가 빈다. 바닥을 화면 끝까지 잡는다 */
       html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
       /* 설치 앱은 상태바 밑을 흐리게 그린다. 위 머리를 그 흐림 아래로 조금 내린다 */
-      :root { --top-gap: 8px; }
+      :root { --top-gap: 18px; }
     }
-    /* 토스트는 탭바 위에 두고, 화면 자판이 떠 있으면 보이는 영역의 바닥 위에 둔다 */
-    .toast { bottom: calc(var(--dock-space) + 4px); }
+    /* 토스트는 화면 바닥에, 탭바가 있으면 그 위에, 화면 자판이 떠 있으면 보이는 영역의 바닥 위에 둔다 */
+    .toast { bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+    html.dock .toast { bottom: calc(var(--dock-space) + 4px); }
     html.kb .toast { bottom: auto; top: calc(var(--vv-top, 0px) + var(--vv-height, 100dvh) - 12px); translate: 0 -100%; }
   </style>
 </head>
