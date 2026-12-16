@@ -9,31 +9,42 @@ const TABS = [
   { hash: '#/settings', label: '설정', icon: 'settings' },
 ] as const;
 
-// 하단 탭바
+// 하단 탭바. 본문 위에 떠 있다
 @customElement('tab-bar')
 export class TabBar extends LitElement {
   static styles = [
     tokens,
     css`
+      /* 화면 아래 모서리가 둥근 기기에서 양 끝이 잘려 보이지 않게 가장자리에서 띄운다 */
       :host {
         position: fixed;
-        left: 0; right: 0; bottom: 0;
+        left: max(16px, env(safe-area-inset-left));
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+        max-width: 480px;
+        margin: 0 auto;
         z-index: 50;
         display: flex;
+        gap: 4px;
+        padding: 6px;
         background: var(--surface);
-        border-top: 1px solid var(--border);
-        padding-bottom: env(safe-area-inset-bottom);
+        border: 1px solid var(--border);
+        border-radius: 26px;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.14);
       }
       button {
         flex: 1;
         display: flex; flex-direction: column; align-items: center; gap: 2px;
-        padding: 8px 0 6px;
+        padding: 6px 0 5px;
+        border-radius: 20px;
         background: none; border: none; cursor: pointer;
         color: var(--text-sub);
         font-size: 0.68rem;
         font-family: inherit;
+        transition: background-color 0.15s, color 0.15s, transform 0.1s;
       }
-      button.on { color: var(--green); font-weight: 700; }
+      button:active { transform: scale(0.97); }
+      button.on { color: var(--green); background: var(--green-soft); font-weight: 700; }
     `,
   ];
 

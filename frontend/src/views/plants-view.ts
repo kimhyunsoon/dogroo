@@ -41,11 +41,11 @@ export class PlantsView extends LitElement {
     tokens,
     ui,
     css`
-      :host { display: block; min-height: 100dvh; background: var(--bg); padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
+      :host { display: block; min-height: 100dvh; background: var(--bg); padding-bottom: calc(var(--dock-space) + 72px); }
       .top {
         position: sticky; top: 0; z-index: 5;
         background: var(--bg);
-        padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+        padding: calc(12px + var(--top-gap, 0px) + env(safe-area-inset-top)) 16px 10px;
         border-bottom: 1px solid var(--border);
       }
       .title-row { display: flex; align-items: center; gap: 4px; }
@@ -81,7 +81,7 @@ export class PlantsView extends LitElement {
       .group-head .count { color: var(--text-sub); font-weight: 400; }
       .empty { text-align: center; color: var(--text-sub); padding: 48px 16px; }
       .fab {
-        position: fixed; right: 18px; bottom: calc(76px + env(safe-area-inset-bottom));
+        position: fixed; right: 18px; bottom: calc(var(--dock-space) + 4px);
         width: 54px; height: 54px; border-radius: 50%;
         background: var(--green); color: #fff;
         display: grid; place-items: center;

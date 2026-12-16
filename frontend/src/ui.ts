@@ -63,10 +63,11 @@ export function pushModal(onClose: () => void): () => void {
 
 // ── 토스트 ─────────────────────────────────────────────────────
 const TOAST_STYLE =
-  'position:fixed;left:50%;bottom:max(24px, env(safe-area-inset-bottom));transform:translateX(-50%);' +
+  // 자리(bottom, 자판이 떴을 때의 top)는 index.html 의 .toast 가 정한다
+  'position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;' +
   'background:#1f2a1f;color:#fff;padding:12px 18px;border-radius:12px;display:flex;gap:14px;' +
   'align-items:center;font:600 0.92rem -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;' +
-  'box-shadow:0 4px 16px rgba(0,0,0,0.25);z-index:1000;max-width:90vw;';
+  'box-shadow:0 4px 16px rgba(0,0,0,0.25);z-index:1000;max-width:560px;';
 
 let activeToast: HTMLElement | null = null;
 
@@ -80,6 +81,7 @@ export function toast(
 ): void {
   activeToast?.remove();
   const el = document.createElement('div');
+  el.className = 'toast';
   el.style.cssText = TOAST_STYLE;
 
   let dismissed = false;
@@ -88,8 +90,8 @@ export function toast(
     dismissed = true;
     el.animate(
       [
-        { opacity: 1, transform: 'translateX(-50%)' },
-        { opacity: 0, transform: 'translateX(-50%) translateY(12px)' },
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'translateY(12px)' },
       ],
       { duration: 180, easing: 'ease-in', fill: 'forwards' },
     ).finished.then(() => el.remove());
@@ -115,8 +117,8 @@ export function toast(
   activeToast = el;
   el.animate(
     [
-      { opacity: 0, transform: 'translateX(-50%) translateY(16px)' },
-      { opacity: 1, transform: 'translateX(-50%)' },
+      { opacity: 0, transform: 'translateY(16px)' },
+      { opacity: 1, transform: 'none' },
     ],
     { duration: 220, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.1)' },
   );

@@ -109,29 +109,51 @@ export const ui = css`
 `;
 
 // 바텀시트 공통 스타일 (Lit 시트 컴포넌트용)
+// 오르내림은 sheet-base.ts 가 Web Animations 로 한다
 export const sheet = css`
+  /* 화면 자판이 오르면 보이는 영역에 맞춰 줄어든다 (viewport.ts) */
   .overlay {
     position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    left: 0;
+    right: 0;
+    top: var(--vv-top, 0px);
+    height: var(--vv-height, 100dvh);
     z-index: 100;
     display: flex;
     align-items: flex-end;
-    animation: fade-in 0.18s;
-    transition: opacity 0.18s;
+    justify-content: center;
   }
-  .overlay.closing { opacity: 0; }
+  /* 화면 자판 둘레로 비치는 뒤도 어둡게 하도록 보이는 영역이 아니라 화면 전체를 덮는다 */
+  .dim {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 100lvh;
+    background: rgba(0, 0, 0, 0.4);
+  }
   .panel {
+    position: relative;
     background: var(--bg);
     width: 100%;
-    max-height: 88dvh;
+    max-height: 88%;
     border-radius: 18px 18px 0 0;
     display: flex;
     flex-direction: column;
-    animation: slide-up 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
-    transition: transform 0.18s ease-out;
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
   }
-  .overlay.closing .panel { transform: translateY(105%); transition: transform 0.18s ease-in; }
+  .panel.held { transition: none; }
+  /* 화면 자판 둘레로 시트 아래가 비치지 않게 시트 바탕을 화면 아래까지 잇는다 */
+  .panel::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 100lvh;
+    background: var(--bg);
+    pointer-events: none;
+  }
   .drag-zone {
     touch-action: none;
     flex-shrink: 0;
@@ -153,9 +175,7 @@ export const sheet = css`
   .panel-head h2 { font-size: 1.05rem; margin: 0; }
   .panel-body {
     overflow-y: auto;
-    padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+    padding: 0 16px calc(20px + var(--safe-bottom, 0px));
     -webkit-overflow-scrolling: touch;
   }
-  @keyframes slide-up { from { transform: translateY(45%); opacity: 0.6; } }
-  @keyframes fade-in { from { opacity: 0; } }
 `;

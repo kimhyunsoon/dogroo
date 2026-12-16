@@ -27,7 +27,7 @@ export class PhotoLightbox extends LitElement {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+        padding: calc(10px + var(--top-gap, 0px) + env(safe-area-inset-top)) 16px 10px;
         color: #fff;
         font-size: 0.9rem;
       }

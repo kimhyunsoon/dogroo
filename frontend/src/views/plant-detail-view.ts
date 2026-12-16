@@ -26,7 +26,7 @@ export class PlantDetailView extends LitElement {
       :host { display: block; min-height: 100dvh; background: var(--bg); padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
       .top {
         display: flex; align-items: center; gap: 6px;
-        padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+        padding: calc(12px + var(--top-gap, 0px) + env(safe-area-inset-top)) 16px 12px;
         position: sticky; top: 0; background: var(--bg); z-index: 5;
       }
       .top .back { padding: 6px 8px 6px 0; color: var(--text); background: none; display: grid; place-items: center; }

@@ -71,6 +71,25 @@
       /* 브라우저 자체 당겨서-새로고침과 앱 내 새로고침의 중복 방지 */
       overscroll-behavior-y: contain;
     }
+    /* 두 번 탭 확대는 막고 핀치 확대는 둔다 */
+    html { touch-action: manipulation; }
+    :root {
+      --top-gap: 0px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      /* 떠 있는 탭바가 차지하는 바닥 높이. 본문 끝 여백, 떠 있는 단추, 토스트가 이 위에 놓인다 */
+      --dock-space: calc(76px + max(12px, env(safe-area-inset-bottom, 0px)));
+    }
+    /* 화면 자판 위에서는 아래 안전 영역이 없다 (src/viewport.ts) */
+    html.kb { --safe-bottom: 0px; }
+    @media (display-mode: standalone) {
+      /* iOS 설치 앱은 상태바가 투명할 때 문서 높이를 상태바만큼 줄여 아래가 빈다. 바닥을 화면 끝까지 잡는다 */
+      html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+      /* 설치 앱은 상태바 밑을 흐리게 그린다. 위 머리를 그 흐림 아래로 조금 내린다 */
+      :root { --top-gap: 8px; }
+    }
+    /* 토스트는 탭바 위에 두고, 화면 자판이 떠 있으면 보이는 영역의 바닥 위에 둔다 */
+    .toast { bottom: calc(var(--dock-space) + 4px); }
+    html.kb .toast { bottom: auto; top: calc(var(--vv-top, 0px) + var(--vv-height, 100dvh) - 12px); translate: 0 -100%; }
   </style>
 </head>
 <body>

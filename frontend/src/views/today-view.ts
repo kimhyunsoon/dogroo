@@ -38,11 +38,11 @@ export class TodayView extends LitElement {
     tokens,
     ui,
     css`
-      :host { display: block; min-height: 100dvh; background: var(--bg); padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+      :host { display: block; min-height: 100dvh; background: var(--bg); padding-bottom: calc(var(--dock-space) + 12px); }
       .top {
         position: sticky; top: 0; z-index: 5;
         background: var(--bg);
-        padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+        padding: calc(12px + var(--top-gap, 0px) + env(safe-area-inset-top)) 16px 10px;
       }
       .top h1 { font-size: 1.15rem; margin: 0; }
       .top .sub { margin-top: 2px; }
