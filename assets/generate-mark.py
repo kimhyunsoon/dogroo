@@ -57,10 +57,13 @@ icon = placed(512, 300, PAPER)
 maskable = placed(512, 230, PAPER)
 # 파비콘: 어두운 탭에서도 보이도록 둥근 판 위에 놓는다
 favicon = placed(32, 21, PAPER, rx=7)
+# README 제목 옆 아이콘: 앱 아이콘처럼 모서리를 둥글게 깎은 판
+readme = placed(512, 300, PAPER, rx=114.5)
 
 write('assets/dogroo-mark.svg', mark(INK))
 write('assets/icon.svg', icon)
 write('assets/icon-maskable.svg', maskable)
+write('assets/readme/icon.svg', readme)
 
 for size in (180, 192, 512):
     png(icon, size).convert('RGB').save(os.path.join(ROOT, f'frontend/public/icons/icon-{size}.png'))
