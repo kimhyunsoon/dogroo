@@ -43,6 +43,7 @@ fn build_routes() -> Routes {
     routes::species::register(&mut r);
     routes::push::register(&mut r);
     routes::settings::register(&mut r);
+    routes::recap::register(&mut r);
     routes::files::register(&mut r);
     r
 }

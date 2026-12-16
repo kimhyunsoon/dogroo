@@ -4,6 +4,7 @@ pub mod logs;
 pub mod photos;
 pub mod plants;
 pub mod push;
+pub mod recap;
 pub mod settings;
 pub mod species;
 

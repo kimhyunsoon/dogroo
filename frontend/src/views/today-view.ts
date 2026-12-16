@@ -9,6 +9,7 @@ import type { PlantFormSheet } from '../sheets/plant-form-sheet.js';
 import '../components/plant-item.js';
 import '../sheets/plant-form-sheet.js';
 import { setupPushOnce } from '../push.js';
+import { bannerYear } from '../recap/story.js';
 
 type Kind = 'water' | 'repot';
 
@@ -46,6 +47,14 @@ export class TodayView extends LitElement {
       }
       .top h1 { font-size: 1.15rem; margin: 0; }
       .top .sub { margin-top: 2px; }
+      .recap {
+        display: flex; align-items: center; gap: 14px; width: calc(100% - 32px);
+        margin: 4px 16px 6px; padding: 14px 16px; border-radius: 16px;
+        background: #123222; color: #f2efe3; text-align: left;
+      }
+      .recap svg { width: 38px; flex-shrink: 0; }
+      .recap b { display: block; font-size: 1rem; color: #c9f26b; }
+      .recap span { font-size: 0.85rem; opacity: 0.85; }
       .group-head {
         display: flex; align-items: baseline; gap: 6px;
         margin: 14px 16px 2px;
@@ -174,6 +183,18 @@ export class TodayView extends LitElement {
     )}`;
   }
 
+  // 12월과 1월에만 한 해 리캡으로 가는 띠
+  private renderRecapBand(): TemplateResult | string {
+    const year = bannerYear();
+    if (year === null) return '';
+    return html`
+      <button class="recap" @click=${(): void => { location.hash = `#/recap?year=${year}`; }}>
+        <svg viewBox="3.6 6.5 40.9 35"><path d="M24,38.5 L24,22 M24,22 C24,14 20,9.5 14.5,9.5 C9.5,9.5 6.6,13.5 6.6,18 C6.6,22 9,24.6 12,24.6 C14.5,24.6 16,22.5 16,19.5 M24,22 C27,19 30,17.2 34,17.2 C38.5,17.2 41.5,21 41.5,25.5 C41.5,29.5 39.5,32.7 36.5,32.7 C34,32.7 32,30.5 32,27.5" fill="none" stroke="#c9f26b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <div><b>${year} 리캡</b><span>한 해 동안 키운 정원을 돌아봐요.</span></div>
+      </button>
+    `;
+  }
+
   render(): TemplateResult {
     const water = this.dueWater;
     const repot = this.dueRepot;
@@ -192,6 +213,8 @@ export class TodayView extends LitElement {
               : `물주기 ${waterLeft}${repotLeft > 0 ? ` · 분갈이 ${repotLeft}` : ''}`}
         </div>
       </div>
+
+      ${this.renderRecapBand()}
 
       ${!this.loaded
         ? this.renderSkeleton()

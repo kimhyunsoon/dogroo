@@ -9,6 +9,7 @@ import { ensureSubscribed } from '../push.js';
 import type { NotificationSetting } from '../types.js';
 import '../sheets/time-wheel-sheet.js';
 import type { TimeWheelSheet } from '../sheets/time-wheel-sheet.js';
+import { latestYear } from '../recap/story.js';
 
 const THEME_LABEL: Record<ThemeMode, string> = { auto: '자동', light: '라이트', dark: '다크' };
 
@@ -146,6 +147,13 @@ export class SettingsView extends LitElement {
                 </label>
               `
             : nothing}
+        </div>
+      </div>
+
+      <div class="block card">
+        <div class="row">
+          <span>${latestYear()} 리캡</span>
+          <button class="btn-soft" @click=${(): void => { location.hash = `#/recap?year=${latestYear()}`; }}>다시 보기</button>
         </div>
       </div>
 
