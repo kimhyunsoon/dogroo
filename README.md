@@ -22,4 +22,4 @@
 | `frontend/` | 화면, 시트, 서비스 워커 |
 | `deploy/` | docker compose, 배포 스크립트 |
 | `gateway/` | do 시리즈 공용 Caddy, 배포 웹훅, DDNS |
-| `assets/` | 로고와 아이콘 원본, 공용 아이콘 합성기 |
+| `assets/` | 로고와 아이콘 원본, 아이콘 생성기 |
