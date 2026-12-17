@@ -5,7 +5,7 @@ set -euo pipefail
 
 source /etc/gateway/cf.env
 ZONE_NAME="sudosoon.org"
-RECORD_NAMES=(dogroo.sudosoon.org docook.sudosoon.org donote.sudosoon.org)
+RECORD_NAMES=(dogroo.sudosoon.org docook.sudosoon.org donote.sudosoon.org dolingo.sudosoon.org)
 API="https://api.cloudflare.com/client/v4"
 
 cf() {

@@ -68,3 +68,26 @@
 		reverse_proxy donote-frontend:80
 	}
 }
+
+# 기본값 문법: caddy.env에 DOLINGO_DOMAIN이 아직 없어도(dolingo 셋업 전) 다른 사이트가 깨지지 않게
+{$DOLINGO_DOMAIN:dolingo.sudosoon.org} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	handle /deploy/hook {
+		rewrite * /deploy/dolingo
+		reverse_proxy host.docker.internal:9099
+	}
+
+	handle /api/* {
+		# 올리는 파일이 없어 백엔드 한도와 같게 둔다
+		request_body {
+			max_size 1MiB
+		}
+		reverse_proxy dolingo-backend:4846
+	}
+
+	handle {
+		reverse_proxy dolingo-frontend:80
+	}
+}

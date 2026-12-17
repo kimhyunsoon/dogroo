@@ -49,5 +49,22 @@
         "parameter": { "source": "header", "name": "X-Deploy-Key" }
       }
     }
+  },
+  {
+    "id": "dolingo",
+    "execute-command": "/root/workspace/dolingo/deploy/deploy.sh",
+    "command-working-directory": "/root/workspace/dolingo/deploy",
+    "include-command-output-in-response": false,
+    "response-message": "queued",
+    "pass-arguments-to-command": [
+      { "source": "payload", "name": "targets" }
+    ],
+    "trigger-rule": {
+      "match": {
+        "type": "value",
+        "value": "{{ getenv "DEPLOY_KEY_DOLINGO" | js }}",
+        "parameter": { "source": "header", "name": "X-Deploy-Key" }
+      }
+    }
   }
 ]
